@@ -1,0 +1,33 @@
+name: Daily NSE Auto Google Sheet Update
+
+on:
+  schedule:
+    # Mon-Fri 7:30 PM IST (14:00 UTC) — Full EOD OHLCV + Delivery + F&O OI + Ban List
+    - cron: "0 14 * * 1-5"
+    # Mon-Fri 8:45 AM IST (03:15 UTC) — Pre-market fresh Ban List & safety sync
+    - cron: "15 3 * * 1-5"
+  workflow_dispatch: # Manual 1-click run anytime
+
+jobs:
+  update-sheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run NSE Full Auto Updater
+        env:
+          GSHEET_ID: ${{ secrets.GSHEET_ID }}
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python update_sheet.py
